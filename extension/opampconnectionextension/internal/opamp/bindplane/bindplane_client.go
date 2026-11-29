@@ -56,6 +56,19 @@ const capabilities = protobufs.AgentCapabilities_AgentCapabilities_ReportsStatus
 	protobufs.AgentCapabilities_AgentCapabilities_ReportsHeartbeat |
 	protobufs.AgentCapabilities_AgentCapabilities_ReportsAvailableComponents
 
+const (
+	// opampWebSocketPingInterval is how often a WebSocket ping is sent to the
+	// OpAMP server.
+	opampWebSocketPingInterval = 20 * time.Second
+
+	// opampWebSocketPongTimeout is how long the OpAMP connection may stay
+	// without any message, ping or pong from the server before it is considered
+	// dead and is re-established. Without it, a connection whose peer went away
+	// without a FIN or RST reaching the collector is only dropped when the
+	// operating system gives up on it, about 15 minutes with Linux defaults.
+	opampWebSocketPongTimeout = 60 * time.Second
+)
+
 // Ensure interface is satisfied
 var (
 	_ opamp.Client                    = (*Client)(nil)
@@ -301,6 +314,8 @@ func (c *Client) Connect(ctx context.Context) error {
 		PackagesStateProvider: c.packagesStateProvider,
 		Capabilities:          capabilities,
 		HeartbeatInterval:     ptr(time.Duration(0)),
+		WebSocketPingInterval: opampWebSocketPingInterval,
+		WebSocketPongTimeout:  opampWebSocketPongTimeout,
 	}
 
 	// Start the embedded collector

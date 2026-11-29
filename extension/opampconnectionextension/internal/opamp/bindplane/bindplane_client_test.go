@@ -428,6 +428,8 @@ func TestClientConnect(t *testing.T) {
 					assert.Nil(t, settings.TLSConfig)
 					assert.Equal(t, c.ident.agentID.OpAMPInstanceUID(), settings.InstanceUid)
 					assert.Equal(t, c.packagesStateProvider, settings.PackagesStateProvider)
+					assert.Equal(t, 20*time.Second, settings.WebSocketPingInterval)
+					assert.Equal(t, 60*time.Second, settings.WebSocketPongTimeout)
 
 					// Test HeaderFunc by calling it and checking the result
 					assert.NotNil(t, settings.HeaderFunc)
